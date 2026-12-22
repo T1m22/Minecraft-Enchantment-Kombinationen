@@ -1,3 +1,8 @@
+import csv
+from itertools import groupby
+from itertools import combinations
+from math import factorial, prod
+
 # Zahlenformatierung
 def value(number):
     return ("{:,}".format(number))
@@ -9,390 +14,139 @@ def factorial(a):
         fac = fac * i
     return fac
 
+items = ["schaufel", "hacke", "spitzhacke", "axt", "schwert", "streitkolben", "speer", "helm", "schildkrötenpanzer", "brustplatte", "hose", "stiefel", "bogen", "armbrust", 
+        "dreizack", "angel", "schere", "schild", "elytra", "feuerzeug", "karottenrute", "wirrpilzrute", "pinsel", "kompass", "Geschnitzter Kürbis"]
+
 # Auflistung der Item Enchantments
 def enchants(x):
-    if x == "Schaufel" or x == "Hacke" or x == "Spitzhacke":
+    if x.lower() == "schaufel" or x.lower() == "hacke" or x.lower() == "spitzhacke":
         enchants = [5, 4, 3, 1, 1]
-    if x == "Axt":
+    if x.lower() == "axt":
         enchants = [5, 4, 15, 3, 1, 1]
-    if x == "Schwert":
+    if x.lower() == "schwert":
         enchants = [15, 3, 3, 3, 2, 2, 1, 1]
-    if x == "Helm" or x == "Schildkrötenpanzer":
+    if x.lower() == "streitkolben":
+        enchants = [19, 3, 3, 2, 1, 1]
+    if x.lower() == "speer":
+        enchants = [5, 3, 3, 3, 2, 2, 1, 1]
+    if x.lower() == "helm" or x.lower() == "schildkrötenpanzer":
         enchants = [16, 3, 3, 3, 1, 1, 1, 1]
-    if x == "Brustplatte":
+    if x.lower() == "brustplatte":
         enchants = [16, 3, 3, 1, 1, 1]
-    if x == "Hose":
+    if x.lower() == "hose":
         enchants = [16, 3, 3, 3, 1, 1, 1]
-    if x == "Stiefel":
+    if x.lower() == "stiefel":
         enchants = [16, 5, 4, 3, 3, 3, 1, 1, 1]
-    if x == "Bogen":
+    if x.lower() == "bogen":
         enchants = [2, 5, 3, 2, 1, 1]
-    if x == "Armbrust":
+    if x.lower() == "armbrust":
         enchants = [5, 3, 3, 1, 1]
-    if x == "Dreizack":
+    if x.lower() == "dreizack":
         enchants = [3, 3, 1, 5, 3, 1, 1]
-    if x == "Angel":
+    if x.lower() == "angel":
         enchants = [3, 3, 3, 1, 1]
-    if x == "Schere":
+    if x.lower() == "schere":
         enchants = [5, 3, 1, 1]
-    if x == "Schild" or x == "Elytra" or x == "Feuerzeug" or x == "Karottenrute" or x == "Wirrpilzrute":
+    if x.lower() == "schild" or x.lower() == "elytra" or x.lower() == "feuerzeug" or x.lower() == "karottenrute" or x.lower() == "wirrpilzrute" or x.lower() == "pinsel":
         enchants = [3, 1, 1]
-    if x == "Kompass":
+    if x.lower() == "kompass" or x.lower() == "geschnitzter kürbis":
         enchants = [1]
     return enchants
 
-# Möglichkeiten für 1 Enchantment
-def enchantments1():
+def enchantments_n(item, n):
     enchantments = enchants(item)
-    total = factorial(1) * sum(enchantments)
-    return total
-
-# Möglichkeiten für 2 Enchantments
-def enchantments2():
-    enchantments = enchants(item)
-    levels_total = sum(enchantments)
     E = 0
-    taken = 0
-    for level1 in range(len(enchantments) - 1):
-        taken += enchantments[level1]
-        levels_total = sum(enchantments) - taken
-        # Beim Dreizack schließt sich Enchantment 1 (Riptide) mit Enchantment 2 (Loyalty) und 3 (Channeling) aus
-        if item == "Dreizack" and level1 == 0:
-            levels_total = sum(enchantments) - (taken + enchantments[level1 + 1] + enchantments[level1 + 2])
-        E += enchantments[level1] * levels_total
-    total = factorial(2) * E
-    return total  
-
-# Möglichkeiten für 3 Enchantments
-def enchantments3():
-    enchantments = enchants(item)
-    levels_total = sum(enchantments)
-    E = 0
-    taken_level1 = 0
-    taken_level2 = 0
-    sub_levels2 = 0
-    for level1 in range(len(enchantments) - 2):
-        taken_level1 += enchantments[level1]
-        # Beim Dreizack schließt sich Enchantment 1 (Riptide) mit Enchantment 2 (Loyalty) und 3 (Channeling) aus
-        if item == "Dreizack" and level1 == 0:
-            for level2 in range(level1 + 3, len(enchantments) - 1):
-                taken_level2 += enchantments[level2]
-                levels_total = levels_total - (taken_level1 + taken_level2 + enchantments[level1 + 1] + enchantments[level1 + 2])
-                sub_levels2 = enchantments[level2] * levels_total
-                E += enchantments[level1] * sub_levels2
-                levels_total = sum(enchantments)
-            taken_level2 = 0
-        else:
-            for level2 in range(level1 + 1, len(enchantments) - 1):
-                taken_level2 += enchantments[level2]
-                levels_total = levels_total - (taken_level1 + taken_level2)
-                sub_levels2 = enchantments[level2] * levels_total
-                E += enchantments[level1] * sub_levels2
-                levels_total = sum(enchantments)
-            taken_level2 = 0
-    total = factorial(3) * E
-    return total
-
-# Möglichkeiten für 4 Enchantments       
-def enchantments4():
-    enchantments = enchants(item)
-    levels_total = sum(enchantments)
-    E = 0
-    taken_level1 = 0
-    taken_level2 = 0
-    taken_level3 = 0
-    sub_levels3 = 0
-    for level1 in range(len(enchantments) - 3):
-        taken_level1 += enchantments[level1]
-        # Beim Dreizack schließt sich Enchantment 1 (Riptide) mit Enchantment 2 (Loyalty) und 3 (Channeling) aus
-        if item == "Dreizack" and level1 == 0:
-            for level2 in range(level1 + 3, len(enchantments) - 2):
-                taken_level2 += enchantments[level2]
-                for level3 in range(level2 + 1, len(enchantments) - 1):
-                    taken_level3 += enchantments[level3]
-                    levels_total = levels_total - (taken_level1 + taken_level2 + taken_level3 + enchantments[level1 + 1] \
-                    + enchantments[level1 + 2])
-                    sub_levels3 = enchantments[level2] * enchantments[level3] * levels_total
-                    E += enchantments[level1] * sub_levels3
-                    levels_total = sum(enchantments)
-                taken_level3 = 0
-            taken_level2 = 0
-        else:
-            for level2 in range(level1 + 1, len(enchantments) - 2):
-                taken_level2 += enchantments[level2]
-                for level3 in range(level2 + 1, len(enchantments) - 1):
-                    taken_level3 += enchantments[level3]
-                    levels_total = levels_total - (taken_level1 + taken_level2 + taken_level3)
-                    sub_levels3 = enchantments[level2] * enchantments[level3] * levels_total
-                    E += enchantments[level1] * sub_levels3
-                    levels_total = sum(enchantments)
-                taken_level3 = 0
-            taken_level2 = 0
-    total = factorial(4) * E
-    return total
-
-# Möglichkeiten für 5 Enchantments
-def enchantments5():
-    enchantments = enchants(item)
-    levels_total = sum(enchantments)
-    E = 0
-    taken_level1 = 0
-    taken_level2 = 0
-    taken_level3 = 0
-    taken_level4 = 0
-    sub_levels4 = 0
-    for level1 in range(len(enchantments) - 4):
-        taken_level1 += enchantments[level1]
-        # Beim Dreizack schließt sich Enchantment 1 (Riptide) mit Enchantment 2 (Loyalty) und 3 (Channeling) aus
-        if item == "Dreizack" and level1 == 0:
-            for level2 in range(level1 + 3, len(enchantments) - 3):
-                taken_level2 += enchantments[level2]
-                for level3 in range(level2 + 1, len(enchantments) - 2):
-                    taken_level3 += enchantments[level3]
-                    for level4 in range(level3 + 1, len(enchantments) - 1):
-                        taken_level4 += enchantments[level4]
-                        levels_total = levels_total - (taken_level1 + taken_level2 + taken_level3 + taken_level4 + enchantments[level1 + 1] \
-                        + enchantments[level1 + 2])
-                        sub_levels4 = enchantments[level2] * enchantments[level3] * enchantments[level4] * levels_total
-                        E += enchantments[level1] * sub_levels4
-                        levels_total = sum(enchantments)
-                    taken_level4 = 0
-                taken_level3 = 0
-            taken_level2 = 0
-        else:
-            for level2 in range(level1 + 1, len(enchantments) - 3):
-                taken_level2 += enchantments[level2]
-                for level3 in range(level2 + 1, len(enchantments) - 2):
-                    taken_level3 += enchantments[level3]
-                    for level4 in range(level3 + 1, len(enchantments) - 1):
-                        taken_level4 += enchantments[level4]
-                        levels_total = levels_total - (taken_level1 + taken_level2 + taken_level3 + taken_level4)
-                        sub_levels4 = enchantments[level2] * enchantments[level3] * enchantments[level4] * levels_total
-                        E += enchantments[level1] * sub_levels4
-                        levels_total = sum(enchantments)
-                    taken_level4 = 0
-                taken_level3 = 0
-            taken_level2 = 0
-    total = factorial(5) * E
-    return total
-
-# Möglichkeiten für 6 Enchantments
-def enchantments6():
-    enchantments = enchants(item)
-    levels_total = sum(enchantments)
-    E = 0
-    taken_level1 = 0
-    taken_level2 = 0
-    taken_level3 = 0
-    taken_level4 = 0
-    taken_level5 = 0
-    sub_levels5 = 0
-    for level1 in range(len(enchantments) - 5):
-        taken_level1 += enchantments[level1]
-        # Beim Dreizack schließt sich Enchantment 1 (Riptide) mit Enchantment 2 (Loyalty) und 3 (Channeling) aus
-        if item == "Dreizack" and level1 == 0:
-            for level2 in range(level1 + 3, len(enchantments) - 4):
-                taken_level2 += enchantments[level2]
-                for level3 in range(level2 + 1, len(enchantments) - 3):
-                    taken_level3 += enchantments[level3]
-                    for level4 in range(level3 + 1, len(enchantments) - 2):
-                        taken_level4 += enchantments[level4]
-                        for level5 in range(level4 + 1, len(enchantments) - 1):
-                            taken_level5 += enchantments[level5]
-                            levels_total = levels_total - (taken_level1 + taken_level2 + taken_level3 + taken_level4 + taken_level5 \
-                            + enchantments[level1 + 1] + enchantments[level1 + 2])
-                            sub_levels5 = enchantments[level2] * enchantments[level3] * enchantments[level4] * enchantments[level5] \
-                            * levels_total
-                            E += enchantments[level1] * sub_levels5
-                            levels_total = sum(enchantments)
-                        taken_level5 = 0
-                    taken_level4 = 0
-                taken_level3 = 0
-            taken_level2 = 0
-        else:
-            for level2 in range(level1 + 1, len(enchantments) - 4):
-                taken_level2 += enchantments[level2]
-                for level3 in range(level2 + 1, len(enchantments) - 3):
-                    taken_level3 += enchantments[level3]
-                    for level4 in range(level3 + 1, len(enchantments) - 2):
-                        taken_level4 += enchantments[level4]
-                        for level5 in range(level4 + 1, len(enchantments) - 1):
-                            taken_level5 += enchantments[level5]
-                            levels_total = levels_total - (taken_level1 + taken_level2 + taken_level3 + taken_level4 + taken_level5)
-                            sub_levels5 = enchantments[level2] * enchantments[level3] * enchantments[level4] * enchantments[level5] \
-                            * levels_total
-                            E += enchantments[level1] * sub_levels5
-                            levels_total = sum(enchantments)
-                        taken_level5 = 0
-                    taken_level4 = 0
-                taken_level3 = 0
-            taken_level2 = 0
-    total = factorial(6) * E
-    return total 
-
-# Möglichkeiten für 7 Enchantments
-def enchantments7():
-    enchantments = enchants(item)
-    levels_total = sum(enchantments)
-    E = 0
-    taken_level1 = 0
-    taken_level2 = 0
-    taken_level3 = 0
-    taken_level4 = 0
-    taken_level5 = 0
-    taken_level6 = 0
-    sub_levels6 = 0
-    for level1 in range(len(enchantments) - 6):
-        taken_level1 += enchantments[level1]
-        for level2 in range(level1 + 1, len(enchantments) - 5):
-            taken_level2 += enchantments[level2]
-            for level3 in range(level2 + 1, len(enchantments) - 4):
-                taken_level3 += enchantments[level3]
-                for level4 in range(level3 + 1, len(enchantments) - 3):
-                    taken_level4 += enchantments[level4]
-                    for level5 in range(level4 + 1, len(enchantments) - 2):
-                        taken_level5 += enchantments[level5]
-                        for level6 in range(level5 + 1, len(enchantments) - 1):
-                            taken_level6 += enchantments[level6]
-                            levels_total = levels_total - (taken_level1 + taken_level2 + taken_level3 + taken_level4 + taken_level5 \
-                            + taken_level6)
-                            sub_levels6 = enchantments[level2] * enchantments[level3] * enchantments[level4] * enchantments[level5] \
-                            * enchantments[level6] * levels_total
-                            E += enchantments[level1] * sub_levels6
-                            levels_total = sum(enchantments)
-                        taken_level6 = 0
-                    taken_level5 = 0
-                taken_level4 = 0
-            taken_level3 = 0
-        taken_level2 = 0
-    total = factorial(7) * E
-    return total
-
-# Möglichkeiten für 8 Enchantments
-def enchantments8():
-    enchantments = enchants(item)
-    levels_total = sum(enchantments)
-    E = 0
-    taken_level1 = 0
-    taken_level2 = 0
-    taken_level3 = 0
-    taken_level4 = 0
-    taken_level5 = 0
-    taken_level6 = 0
-    taken_level7 = 0
-    sub_levels7 = 0
-    for level1 in range(len(enchantments) - 7):
-        taken_level1 += enchantments[level1]
-        for level2 in range(level1 + 1, len(enchantments) - 6):
-            taken_level2 += enchantments[level2]
-            for level3 in range(level2 + 1, len(enchantments) - 5):
-                taken_level3 += enchantments[level3]
-                for level4 in range(level3 + 1, len(enchantments) - 4):
-                    taken_level4 += enchantments[level4]
-                    for level5 in range(level4 + 1, len(enchantments) - 3):
-                        taken_level5 += enchantments[level5]
-                        for level6 in range(level5 + 1, len(enchantments) - 2):
-                            taken_level6 += enchantments[level6]
-                            for level7 in range(level6 + 1, len(enchantments) - 1):
-                                taken_level7 += enchantments[level7]
-                                levels_total = levels_total - (taken_level1 + taken_level2 + taken_level3 + taken_level4 + taken_level5 \
-                                + taken_level6 + taken_level7)
-                                sub_levels7 = enchantments[level2] * enchantments[level3] * enchantments[level4] * enchantments[level5] \
-                                * enchantments[level6] * enchantments[level7] * levels_total
-                                E += enchantments[level1] * sub_levels7
-                                levels_total = sum(enchantments)
-                            taken_level7 = 0
-                        taken_level6 = 0
-                    taken_level5 = 0
-                taken_level4 = 0
-            taken_level3 = 0
-        taken_level2 = 0
-    total = factorial(8) * E
-    return total 
-
-# Möglichkeiten für 9 Enchantments
-def enchantments9():
-    enchantments = enchants(item)
-    levels_total = sum(enchantments)
-    E = 0
-    taken_level1 = 0
-    taken_level2 = 0
-    taken_level3 = 0
-    taken_level4 = 0
-    taken_level5 = 0
-    taken_level6 = 0
-    taken_level7 = 0
-    taken_level8 = 0
-    sub_levels8 = 0
-    for level1 in range(len(enchantments) - 8):
-        taken_level1 += enchantments[level1]
-        for level2 in range(level1 + 1, len(enchantments) - 7):
-            taken_level2 += enchantments[level2]
-            for level3 in range(level2 + 1, len(enchantments) - 6):
-                taken_level3 += enchantments[level3]
-                for level4 in range(level3 + 1, len(enchantments) - 5):
-                    taken_level4 += enchantments[level4]
-                    for level5 in range(level4 + 1, len(enchantments) - 4):
-                        taken_level5 += enchantments[level5]
-                        for level6 in range(level5 + 1, len(enchantments) - 3):
-                            taken_level6 += enchantments[level6]
-                            for level7 in range(level6 + 1, len(enchantments) - 2):
-                                taken_level7 += enchantments[level7]
-                                for level8 in range(level7 + 1, len(enchantments) - 1):
-                                    taken_level8 += enchantments[level8]
-                                    levels_total = levels_total - (taken_level1 + taken_level2 + taken_level3 + taken_level4 + taken_level5 \
-                                    + taken_level6 + taken_level7 + taken_level8)
-                                    sub_levels8 = enchantments[level2] * enchantments[level3] * enchantments[level4] * enchantments[level5] \
-                                    * enchantments[level6] * enchantments[level7] * enchantments[level8] * levels_total
-                                    E += enchantments[level1] * sub_levels8
-                                    levels_total = sum(enchantments)
-                                taken_level8 = 0
-                            taken_level7 = 0
-                        taken_level6 = 0
-                    taken_level5 = 0
-                taken_level4 = 0
-            taken_level3 = 0
-        taken_level2 = 0
-    total = factorial(9) * E
-    return total     
-
-item = input("\nItem: ")
+    for indices in combinations(range(len(enchantments)), n):
+        # Unverträglichkeit beim Dreizack:
+        # Riptide (0) schließt Loyalty (1) und Channeling (2) aus
+        if item == "dreizack" and 0 in indices and (1 in indices or 2 in indices):
+            continue
+        E += prod(enchantments[i] for i in indices)
+    return factorial(n) * E
 
 def total_enchantments():
-    total = 0
-    enchantments = enchants(item)
-    for n in range(1, len(enchantments) + 1):
-        if n == 1:
-            print(f"\nE{n} = {value(enchantments1())}")
-            total += enchantments1()
-        if n == 2:
-            print(f"E{n} = {value(enchantments2())}")
-            total += enchantments2()
-        if n == 3:
-            print(f"E{n} = {value(enchantments3())}")
-            total += enchantments3()
-        if n == 4:
-            print(f"E{n} = {value(enchantments4())}")
-            total += enchantments4()
-        if n == 5:
-            print(f"E{n} = {value(enchantments5())}")
-            total += enchantments5()
-        if n == 6:
-            print(f"E{n} = {value(enchantments6())}")
-            total += enchantments6()
-        if n == 7:
-            # Der Dreizack kann nur höchstens 6 Enchantments haben, weil sich Riptide mit Loyalty und Channeling ausschließt
-            if item == "Dreizack":
-                total += 0
-            else: 
-                print(f"E{n} = {value(enchantments7())}")
-                total += enchantments7()
-        if n == 8:
-            print(f"E{n} = {value(enchantments8())}")
-            total += enchantments8()
-        if n == 9:
-            print(f"E{n} = {value(enchantments9())}")
-            total += enchantments9()
-    print(f"\nGesamtanzahl der möglichen Enchantments: {value(total)}\n")
-
+    print("\nDie Zahlen in den Klammern geben die Anzahl der möglichen Enchantments ohne Beachtung der Reihenfolge an.")
+    print("---------------------------------------------------------------------")
+    for i in items:
+        total = 0
+        total_without_permutations = 0
+        enchantments = enchants(i)
+        print(f"Item: {"".join([s[0] if s[0].isupper() else s[1] for s in zip(i, i.title())])}\n")
+        for n in range(1, len(enchantments) + 1):
+            print((f"E{n} = {value(enchantments_n(i, n))} \t ({value((enchantments_n(i, n)) // factorial(n))})").expandtabs(22))
+            total += enchantments_n(i, n)
+            total_without_permutations += enchantments_n(i, n) // factorial(n)
+        print(f"\nGesamtanzahl der möglichen Enchantments: {value(total)} ({value(total_without_permutations)})")
+        print("---------------------------------------------------------------------")
+    print()
+    
 total_enchantments()
+
+items_sorted = sorted(
+    items,
+    key=lambda item: tuple(enchantments_n(item, n) for n in range(1, 10))
+)
+
+def export_csv(items):
+    def key(item):
+        return tuple(enchantments_n(item, n) for n in range(1, 10))
+
+    def total(item):
+        return sum(enchantments_n(item, n) for n in range(1, 10))
+
+    items_sorted = sorted(items, key=total, reverse=True)
+
+    with open("enchantments.csv", "w", newline="", encoding="utf-8") as file:
+        writer = csv.writer(file, delimiter=";")
+        writer.writerow(["Item"] + [f"E{n}" for n in range(1, 10)] + ["Gesamt"])
+
+        for _, group in groupby(items_sorted, key=key):
+            group = list(group)
+
+            # Gestapelte Item-Namen
+            names = [
+                r"\textbf{"
+                + "".join(s[0] if s[0].isupper() else s[1] for s in zip(item, item.title()))
+                + "}"
+                for item in group
+            ]
+            item_cell = r"\makecell[c]{" + r"\\[-1pt]".join(names) + "}"
+
+            total_val = 0
+            unique_total = 0
+            values = []
+
+            for n in range(1, 10):
+                count = enchantments_n(group[0], n)
+
+                if count == 0:
+                    values.append("--")
+                else:
+                    unique_com = count // factorial(n)
+                    unique_total += unique_com
+                    total_val += count
+
+                    cell = (
+                        r"\makecell[c]{"
+                        + rf"{count:,}".replace(",", ".")
+                        + r"\\"
+                        + rf"({unique_com:,})".replace(",", ".")
+                        + "}"
+                    )
+                    values.append(cell)
+
+            # Gesamt-Spalte
+            if total_val == 0:
+                total_cell = "--"
+            else:
+                total_cell = (
+                    r"\makecell[c]{"
+                    + rf"\textbf{{{total_val:,}}}".replace(",", ".")
+                    + r"\\"
+                    + rf"({unique_total:,})".replace(",", ".")
+                    + "}"
+                )
+
+            writer.writerow([item_cell] + values + [total_cell])
+
+export_csv(items)
