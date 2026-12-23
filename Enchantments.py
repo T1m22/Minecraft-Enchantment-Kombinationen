@@ -15,7 +15,7 @@ def factorial(a):
     return fac
 
 items = ["schaufel", "hacke", "spitzhacke", "axt", "schwert", "streitkolben", "speer", "helm", "schildkrötenpanzer", "brustplatte", "hose", "stiefel", "bogen", "armbrust", 
-        "dreizack", "angel", "schere", "schild", "elytra", "feuerzeug", "karottenrute", "wirrpilzrute", "pinsel", "kompass", "Geschnitzter Kürbis"]
+        "dreizack", "angel", "schere", "schild", "elytra", "feuerzeug", "karottenrute", "wirrpilzrute", "pinsel", "kompass", "Geschnitzter Kürbis", "kopf"]
 
 # Auflistung der Item Enchantments
 def enchants(x):
@@ -49,6 +49,8 @@ def enchants(x):
         enchants = [5, 3, 1, 1]
     if x.lower() == "schild" or x.lower() == "elytra" or x.lower() == "feuerzeug" or x.lower() == "karottenrute" or x.lower() == "wirrpilzrute" or x.lower() == "pinsel":
         enchants = [3, 1, 1]
+    if x.lower() == "kopf":
+        enchants = [1, 1]
     if x.lower() == "kompass" or x.lower() == "geschnitzter kürbis":
         enchants = [1]
     return enchants
